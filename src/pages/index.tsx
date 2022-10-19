@@ -1,8 +1,7 @@
+import { useState, useEffect } from "react";
 import { ShoppingItem } from "@prisma/client";
 import type { NextPage } from "next";
 import Head from "next/head";
-import PreviousMap from "postcss/lib/previous-map";
-import { useState } from "react";
 import ItemModal from "../components/ItemModal";
 import { trpc } from "../utils/trpc";
 
@@ -10,7 +9,11 @@ const Home: NextPage = () => {
   const [items, setItems] = useState<ShoppingItem[]>([]);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
 
-  const addItem = trpc.shoppingItem.addItem.useMutation();
+  const { data: shoppingItems } = trpc.shoppingItem.getAll.useQuery();
+
+  useEffect(() => {
+    shoppingItems && setItems(shoppingItems);
+  }, [shoppingItems]);
 
   return (
     <>
@@ -20,7 +23,9 @@ const Home: NextPage = () => {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      {modalOpen && <ItemModal setModalOpen={setModalOpen} />}
+      {modalOpen && (
+        <ItemModal setModalOpen={setModalOpen} setItems={setItems} />
+      )}
 
       <main className="mx-auto my-12 max-w-3xl">
         <div className="flex justify-between">
@@ -34,13 +39,11 @@ const Home: NextPage = () => {
           </button>
         </div>
 
-        {/* <ul className="mt-4">
-          {items.map((item) => {
-            <li key={item.id} className="flex items-center justify-between">
-              <span>{item.name}</span>
-            </li>;
-          })}
-        </ul> */}
+        <ul className="mt-4">
+          {items?.map((item) => (
+            <li key={item.id}>{item.name}</li>
+          ))}
+        </ul>
       </main>
     </>
   );
