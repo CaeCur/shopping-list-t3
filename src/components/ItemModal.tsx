@@ -15,7 +15,6 @@ const ItemModal: FC<ItemModalProps> = ({ setModalOpen, setItems }) => {
   const addItem = trpc.shoppingItem.addItem.useMutation({
     async onSuccess(newItem) {
       setItems((prev) => [...prev, newItem]);
-      console.log(newItem);
     },
   });
 
@@ -34,6 +33,7 @@ const ItemModal: FC<ItemModalProps> = ({ setModalOpen, setItems }) => {
           onChange={(e) => {
             setInput(e.target.value);
           }}
+          autoFocus
           className="w-full rounded-md border-gray-300 bg-gray-200 shadow-sm focus:border-violet-300"
         />
         <div className="grid grid-cols-2 gap-1">
